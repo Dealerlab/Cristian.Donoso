@@ -1,0 +1,931 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SHG Coach - Asesoría Integral | Cristián Donoso</title>
+    <style>
+        :root {
+            --bg-color: #0f1115;
+            --card-bg: #161920;
+            --accent-color: #e50914;
+            --accent-hover: #b20710;
+            --text-color: #e0e0e0;
+            --text-muted: #a0a0a0;
+            --border-color: #2a2e39;
+            --success-color: #27ae60;
+            --accent-blue: #3b82f6;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            line-height: 1.6;
+            padding-bottom: 100px;
+        }
+
+        header {
+            background-color: #060709;
+            border-bottom: 2px solid var(--accent-color);
+            padding: 20px 10px;
+            text-align: center;
+            /* Se remueve position: sticky para que no tape la pantalla al hacer scroll */
+            position: relative;
+            z-index: 10;
+        }
+
+        header img {
+            max-width: 180px;
+            height: auto;
+            margin-bottom: 10px;
+        }
+
+        header h1 {
+            font-size: 1.5rem;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            color: #fff;
+        }
+
+        header h2 {
+            font-size: 1rem;
+            color: var(--accent-color);
+            font-weight: 600;
+        }
+
+        .container {
+            max-width: 900px;
+            margin: 20px auto;
+            padding: 0 15px;
+        }
+
+        /* Profile Card */
+        .profile-card {
+            background: var(--card-bg);
+            border-radius: 10px;
+            padding: 20px;
+            border: 1px solid var(--border-color);
+            margin-bottom: 25px;
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+        }
+
+        .profile-item {
+            border-left: 3px solid var(--accent-color);
+            padding-left: 10px;
+        }
+
+        .profile-item span {
+            display: block;
+            font-size: 0.85rem;
+            color: var(--text-muted);
+        }
+
+        .profile-item strong {
+            font-size: 1.1rem;
+            color: #fff;
+        }
+
+        /* Navigation Buttons */
+        .nav-buttons {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-bottom: 25px;
+            justify-content: center;
+        }
+
+        .nav-btn {
+            background-color: var(--card-bg);
+            color: var(--text-color);
+            border: 1px solid var(--border-color);
+            padding: 12px 20px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: all 0.3s ease;
+            flex: 1 1 140px;
+            text-align: center;
+        }
+
+        .nav-btn:hover, .nav-btn.active {
+            background-color: var(--accent-color);
+            color: #fff;
+            border-color: var(--accent-color);
+            box-shadow: 0 4px 12px rgba(229, 9, 20, 0.4);
+        }
+
+        /* Sections */
+        .content-section {
+            display: none;
+            background: var(--card-bg);
+            border-radius: 10px;
+            padding: 25px;
+            border: 1px solid var(--border-color);
+            animation: fadeIn 0.4s ease;
+        }
+
+        .content-section.active {
+            display: block;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        h3 {
+            color: var(--accent-color);
+            border-bottom: 1px solid var(--border-color);
+            padding-bottom: 8px;
+            margin-bottom: 20px;
+            font-size: 1.3rem;
+            text-transform: uppercase;
+        }
+
+        /* Lists and Tables */
+        ul {
+            list-style: none;
+            margin-bottom: 15px;
+        }
+
+        li {
+            margin-bottom: 10px;
+            padding-left: 20px;
+            position: relative;
+        }
+
+        li::before {
+            content: "■";
+            color: var(--accent-color);
+            position: absolute;
+            left: 0;
+            font-size: 0.8rem;
+        }
+
+        .data-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 15px;
+            margin-bottom: 20px;
+        }
+
+        .data-table th, .data-table td {
+            border: 1px solid var(--border-color);
+            padding: 10px 12px;
+            text-align: left;
+            font-size: 0.95rem;
+        }
+
+        .data-table th {
+            background-color: #0f1115;
+            color: var(--accent-color);
+        }
+
+        /* Sub-tabs Menu / Rutina */
+        .sub-tabs {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+            border-bottom: 1px solid var(--border-color);
+            padding-bottom: 10px;
+        }
+
+        .sub-tab-btn {
+            background: transparent;
+            border: none;
+            color: var(--text-muted);
+            padding: 8px 16px;
+            cursor: pointer;
+            font-weight: 600;
+            border-radius: 5px;
+        }
+
+        .sub-tab-btn.active {
+            background-color: var(--accent-color);
+            color: #fff;
+        }
+
+        .sub-content {
+            display: none;
+        }
+
+        .sub-content.active {
+            display: block;
+        }
+
+        /* Exercise Cards & Sets Table */
+        .exercise-card {
+            background: #0f1115;
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            padding: 15px;
+            margin-bottom: 15px;
+        }
+
+        .exercise-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 8px;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+
+        .exercise-title {
+            font-weight: bold;
+            font-size: 1.05rem;
+            color: #fff;
+        }
+
+        .exercise-badge {
+            background: var(--border-color);
+            font-size: 0.8rem;
+            padding: 4px 8px;
+            border-radius: 4px;
+            color: #fff;
+        }
+
+        .exercise-note {
+            font-size: 0.85rem;
+            color: var(--text-muted);
+            margin-bottom: 12px;
+            background: rgba(22, 25, 32, 0.8);
+            padding: 6px 10px;
+            border-radius: 6px;
+            border-left: 3px solid var(--accent-color);
+        }
+
+        /* TABLA DE SERIES Y CASILLAS */
+        .sets-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 8px;
+        }
+
+        .sets-table th {
+            font-size: 0.75rem;
+            color: var(--text-muted);
+            text-transform: uppercase;
+            padding-bottom: 6px;
+            text-align: center;
+            border: none;
+            background: transparent;
+        }
+
+        .sets-table td {
+            padding: 5px 2px;
+            text-align: center;
+            border: none;
+        }
+
+        .set-num {
+            font-size: 0.85rem;
+            font-weight: 700;
+            color: var(--text-muted);
+        }
+
+        .target-val {
+            font-size: 0.85rem;
+            color: #fff;
+            font-weight: 600;
+        }
+
+        input[type="number"] {
+            width: 60px;
+            background: #161920;
+            border: 1px solid var(--border-color);
+            color: #fff;
+            padding: 6px 4px;
+            border-radius: 6px;
+            text-align: center;
+            font-size: 0.9rem;
+            font-weight: 600;
+        }
+
+        input[type="number"]:focus {
+            outline: none;
+            border-color: var(--accent-color);
+        }
+
+        .check-btn {
+            width: 34px;
+            height: 34px;
+            border-radius: 6px;
+            border: 1px solid var(--border-color);
+            background: #161920;
+            color: transparent;
+            font-size: 1rem;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.2s ease;
+        }
+
+        .check-btn.completed {
+            background: var(--success-color);
+            border-color: var(--success-color);
+            color: #ffffff;
+        }
+
+        /* Floating Rest Timer Widget */
+        #timer-widget {
+            display: none;
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            background: #060709;
+            border: 2px solid var(--accent-color);
+            padding: 15px 20px;
+            border-radius: 10px;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.8);
+            z-index: 1000;
+            text-align: center;
+        }
+
+        #timer-display {
+            font-size: 2rem;
+            font-weight: bold;
+            color: #fff;
+            margin: 5px 0;
+            font-family: monospace;
+        }
+
+        .timer-control-btn {
+            background: var(--accent-color);
+            color: white;
+            border: none;
+            padding: 4px 10px;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 0.8rem;
+        }
+
+        /* Alert Boxes */
+        .alert-box {
+            background: rgba(229, 9, 20, 0.1);
+            border-left: 4px solid var(--accent-color);
+            padding: 12px 15px;
+            margin-bottom: 15px;
+            border-radius: 0 5px 5px 0;
+            font-size: 0.9rem;
+        }
+
+        .alert-box.green {
+            background: rgba(39, 174, 96, 0.1);
+            border-left-color: var(--success-color);
+        }
+    </style>
+</head>
+<body>
+
+    <header>
+        <img src="https://i.postimg.cc/xT9Zf09g/logo-sin-fondo.png" alt="SHG Coach Logo">
+        <h1>SHG Coach — Asesoría Integral</h1>
+        <h2>Plan de Recomposición Corporal & Alto Rendimiento</h2>
+    </header>
+
+    <div class="container">
+        
+        <!-- Ficha del Alumno -->
+        <div class="profile-card">
+            <div class="profile-item">
+                <span>Alumno</span>
+                <strong>Cristián Andrés Donoso N.</strong>
+            </div>
+            <div class="profile-item">
+                <span>Edad / Estatura</span>
+                <strong>49 años / 186 cm</strong>
+            </div>
+            <div class="profile-item">
+                <span>Peso Inicial / Meta</span>
+                <strong>98-100 kg ➔ 93 kg</strong>
+            </div>
+            <div class="profile-item">
+                <span>Grasa Objetivo</span>
+                <strong>12% – 14%</strong>
+            </div>
+            <div class="profile-item">
+                <span>Enfoque Principal</span>
+                <strong>Hipertrofia Torso & Boxeo</strong>
+            </div>
+        </div>
+
+        <!-- Botones Principales de Navegación -->
+        <div class="nav-buttons">
+            <button class="nav-btn active" onclick="showSection('bioquimica')">1. Bioquímica</button>
+            <button class="nav-btn" onclick="showSection('farmaco')">2. Farmacología</button>
+            <button class="nav-btn" onclick="showSection('nutricion')">3. Nutrición</button>
+            <button class="nav-btn" onclick="showSection('rutina')">4. Rutina Interactiva</button>
+            <button class="nav-btn" onclick="showSection('suplementos')">5. Suplementación</button>
+            <button class="nav-btn" onclick="showSection('estres')">6. Sueño & Estrés</button>
+        </div>
+
+        <!-- SECCIÓN 1: BIOQUÍMICA -->
+        <div id="bioquimica" class="content-section active">
+            <h3>1. Evaluación Bioquímica Clínico-Deportiva</h3>
+            <p style="margin-bottom: 15px;"><em>Laboratorio Imagen Salud (Agosto 2026)</em></p>
+            
+            <div class="alert-box green">
+                <strong>Estado General:</strong> Perfil lipídico e índices metabólicos en rango óptimo. Sin signos de hemoconcentración ni estrés hepático marcado.
+            </div>
+
+            <table class="data-table">
+                <thead>
+                    <tr>
+                        <th>Parámetro Bioquímico</th>
+                        <th>Resultado</th>
+                        <th>Rango de Referencia</th>
+                        <th>Interpretación Clínica</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td>Testosterona Total</td>
+                        <td><strong>5,60 ng/mL</strong> (560 ng/dL)</td>
+                        <td>2,60 – 12,00 ng/mL</td>
+                        <td>Nivel fisiológico estable en rango medio-alto.</td>
+                    </tr>
+                    <tr>
+                        <td>Testosterona Libre</td>
+                        <td><strong>7,20 pg/mL</strong></td>
+                        <td>5,00 – 30,00 pg/mL</td>
+                        <td>Disponibilidad androgénica óptima.</td>
+                    </tr>
+                    <tr>
+                        <td>Estradiol (17-Beta)</td>
+                        <td><strong>29,2 pg/mL</strong></td>
+                        <td>8,0 – 66,0 pg/mL</td>
+                        <td>Balance idóneo; sin riesgo de retención hídrica.</td>
+                    </tr>
+                    <tr>
+                        <td>Hematocrito / Hemoglobina</td>
+                        <td><strong>42,0%</strong> / 14,9 g/dL</td>
+                        <td>41 – 53% / 13,5 – 17,5</td>
+                        <td>Reología limpia; cero viscosidad.</td>
+                    </tr>
+                    <tr>
+                        <td>Colesterol Total / HDL / LDL</td>
+                        <td><strong>163 / 49 / 93 mg/dL</strong></td>
+                        <td>&lt;200 / &gt;40 / &lt;130</td>
+                        <td>Perfil lípido sumamente cardioprotegido.</td>
+                    </tr>
+                    <tr>
+                        <td>Transaminasas (SGOT / SGPT)</td>
+                        <td><strong>49 / 33 U/L</strong></td>
+                        <td>&lt;50 / &lt;50 U/L</td>
+                        <td>Función hepática normal. Elevación SGOT por ejercicio.</td>
+                    </tr>
+                    <tr>
+                        <td>Antígeno Prostático (PSA)</td>
+                        <td><strong>0,44 ng/mL</strong></td>
+                        <td>0,00 – 4,00 ng/mL</td>
+                        <td>Próstata en condición óptima.</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+
+        <!-- SECCIÓN 2: FARMACOLOGÍA -->
+        <div id="farmaco" class="content-section">
+            <h3>2. Protocolo de Farmacología e Intervención Segura</h3>
+            
+            <div class="alert-box">
+                <strong>Precaución Médica:</strong> Debido al antecedente de hipertensión arterial moderada controlada (Telmisartán/Losartán) y 49 años, se descarta tajantemente el uso de Trembolona, aminas simpaticomiméticas (Clembuterol) u orales C17-alquilados.
+            </div>
+
+            <!-- Sub Tabs para Opciones A y B -->
+            <div class="sub-tabs">
+                <button class="sub-tab-btn active" onclick="showSubTab('farmaco-opA', this)">Opción A: Soporte Continuo (Blast/TRT)</button>
+                <button class="sub-tab-btn" onclick="showSubTab('farmaco-opB', this)">Opción B: Ciclado con HCG + PCT</button>
+            </div>
+
+            <div id="farmaco-opA" class="sub-content active">
+                <ul>
+                    <li><strong>Testosterona Enantato:</strong> 300 mg semanales (100 mg L/M/V).</li>
+                    <li><strong>Primobolan (Metenolona):</strong> 300 mg semanales (100 mg L/M/V).</li>
+                    <li><strong>Cardarine (GW-501516):</strong> 10 a 20 mg diarios (60 min previo a entrenamiento de boxeo/pesas).</li>
+                    <li><em>Nota:</em> Se combinan en la misma jeringa las aplicaciones oleosas de Testo + Primo los Lunes, Miércoles y Viernes.</li>
+                </ul>
+            </div>
+
+            <div id="farmaco-opB" class="sub-content">
+                <ul>
+                    <li><strong>Semanas 1 a 8 (Fase de Cargas):</strong>
+                        <ul>
+                            <li>Testosterona Enantato: 250-300 mg/sem.</li>
+                            <li>Primobolan: 200-300 mg/sem.</li>
+                            <li><strong>HCG (Gonadotropina Coriónica):</strong> 250 a 500 UI dos veces por semana (ej. Martes y Sábado) vía subcutánea para preservar función e hipertrofia testicular.</li>
+                            <li>Cardarine: 10-20 mg/día.</li>
+                        </ul>
+                    </li>
+                    <li><strong>Semanas 9 a 10 (Transición):</strong> Descenso de ésteres exógenos + HCG 500 UI c/3 días.</li>
+                    <li><strong>Semanas 11 a 14 (PCT / Post-Ciclo):</strong> Clomifeno (50/25 mg) + Tamoxifeno (20/10 mg) + Soporte ZMA/Vitamina E.</li>
+                </ul>
+            </div>
+
+            <h4 style="margin-top: 20px; color: #fff;">Tratamiento Habitual & Cardioprotección:</h4>
+            <ul>
+                <li><strong>Telmisartán / Losartán:</strong> Mantener posología médica continua.</li>
+                <li><strong>AAS (Ácido Acetilsalicílico):</strong> 100 mg/día para profilaxis plaquetaria.</li>
+                <li><strong>Minoxidil:</strong> Mantener uso habitual.</li>
+            </ul>
+        </div>
+
+        <!-- SECCIÓN 3: NUTRICIÓN -->
+        <div id="nutricion" class="content-section">
+            <h3>3. Plan Nutricional & Macros (Déficit Controlado)</h3>
+            
+            <p><strong>Marco Macronutricional:</strong></p>
+            <ul>
+                <li><strong>Días de Fuerza (Martes, Jueves, Sábado) — 2.200 kcal:</strong> Proteínas 220g | Carbohidratos 180g | Grasas 66g.</li>
+                <li><strong>Días de Boxeo / Descanso (Lunes, Miércoles, Viernes, Domingo) — 2.000 kcal:</strong> Proteínas 220g | Carbohidratos 130g | Grasas 66g.</li>
+            </ul>
+
+            <h4 style="margin: 20px 0 10px 0; color: #fff;">Menús Intercambiables (Selecciona una opción):</h4>
+
+            <div class="sub-tabs">
+                <button class="sub-tab-btn active" onclick="showSubTab('menu1', this)">Opción 1: Tradicional</button>
+                <button class="sub-tab-btn" onclick="showSubTab('menu2', this)">Opción 2: Marina (Omega-3)</button>
+                <button class="sub-tab-btn" onclick="showSubTab('menu3', this)">Opción 3: Práctica / Tupper</button>
+            </div>
+
+            <div id="menu1" class="sub-content active">
+                <ul>
+                    <li><strong>Comida 1 (Desayuno):</strong> 4 claras + 2 huevos enteros + 60g avena + 100g frutos rojos.</li>
+                    <li><strong>Comida 2 (Almuerzo):</strong> 220g Pechuga de pollo/pavo + 180g papa cocida/camote (días fuerza) / 100g (días boxeo) + Ensalada verde con 15ml aceite de oliva.</li>
+                    <li><strong>Comida 3 (Merienda / Post-Workout):</strong> 40g Proteína aislada SHG PRO/Whey + 200g yogur griego 0% + 1 plátano mediano.</li>
+                    <li><strong>Comida 4 (Cena):</strong> 200g Filete de vacuno magro/posta + 80g palta + 200g brócoli o acelga.</li>
+                </ul>
+            </div>
+
+            <div id="menu2" class="sub-content">
+                <ul>
+                    <li><strong>Comida 1 (Desayuno):</strong> 40g Proteína aislada SHG PRO/Whey + 150g yogur proteína + 30g frutos secos (nueces/almendras).</li>
+                    <li><strong>Comida 2 (Almuerzo):</strong> 220g Salmón o atún + 150g arroz integral cocido (días fuerza) / 100g (días boxeo) + Salteado de verduras con 10ml aceite oliva.</li>
+                    <li><strong>Comida 3 (Merienda):</strong> Omelette de 5 claras y 1 huevo entero con espinacas + 1 manzana verde + 20g mantequilla de maní.</li>
+                    <li><strong>Comida 4 (Cena):</strong> 220g Pescado blanco (reineta/merluza) + 100g palta + Ensalada de hojas verdes e hinojo sin restricción.</li>
+                </ul>
+            </div>
+
+            <div id="menu3" class="sub-content">
+                <ul>
+                    <li><strong>Comida 1 (Desayuno):</strong> Batido "SHG Power": 45g Proteína SHG PRO + 50g harina de avena + 100g plátano + 10g semillas de chía.</li>
+                    <li><strong>Comida 2 (Almuerzo):</strong> 250g Carne molida magra (≤3% grasa) / tártaro + 150g arroz blanco (días fuerza) / 80g (días boxeo) + Ensalada de tomate y pepino con 10ml oliva.</li>
+                    <li><strong>Comida 3 (Merienda):</strong> 250g Yogur griego 0% mezclado con 30g proteína aislada (tipo mousse) + 100g frutillas.</li>
+                    <li><strong>Comida 4 (Cena):</strong> 220g Pechuga de pollo desmenuzada + 80g palta + Ensalada abundante de repollo morado, espinaca y apio.</li>
+                </ul>
+            </div>
+        </div>
+
+        <!-- SECCIÓN 4: RUTINA INTERACTIVA CON TEMPORIZADOR Y REGISTRO -->
+        <div id="rutina" class="content-section">
+            <h3>4. Prescripción del Entrenamiento e Interactividad</h3>
+
+            <div class="alert-box green">
+                <strong>Protección de Lesiones:</strong> Agarres neutros/pronos con straps para proteger la reinserción del bíceps distal y mano izquierda. Preses inclinados/convergentes para resguardar hombro derecho. Ejercicios sentados para aislar torso sin sobrecargar la rodilla derecha.
+            </div>
+
+            <div class="sub-tabs">
+                <button class="sub-tab-btn active" onclick="showSubTab('rutina-mar', this)">Martes: Pecho & Hombro</button>
+                <button class="sub-tab-btn" onclick="showSubTab('rutina-jue', this)">Jueves: Espalda & Delt. Post.</button>
+                <button class="sub-tab-btn" onclick="showSubTab('rutina-sab', this)">Sábado: Brazos Focus</button>
+            </div>
+
+            <!-- MARTES -->
+            <div id="rutina-mar" class="sub-content active">
+                <div class="exercise-card">
+                    <div class="exercise-header">
+                        <span class="exercise-title">1. Press Inclinado Máquina Convergente / Mancuernas (30°)</span>
+                        <span class="exercise-badge">Compuesto</span>
+                    </div>
+                    <div class="exercise-note">🎯 Codos a 45°. Parada de 1 seg en estiramiento. Protege hombro derecho.</div>
+                    <table class="sets-table">
+                        <thead><tr><th>Serie</th><th>Objetivo</th><th>Kg</th><th>Reps</th><th>Listo</th></tr></thead>
+                        <tbody>
+                            <tr><td class="set-num">1</td><td class="target-val">8 - 10</td><td><input type="number" placeholder="0"></td><td><input type="number" placeholder="0"></td><td><button class="check-btn" onclick="toggleSet(this, 90)">✓</button></td></tr>
+                            <tr><td class="set-num">2</td><td class="target-val">8 - 10</td><td><input type="number" placeholder="0"></td><td><input type="number" placeholder="0"></td><td><button class="check-btn" onclick="toggleSet(this, 90)">✓</button></td></tr>
+                            <tr><td class="set-num">3</td><td class="target-val">8 - 10</td><td><input type="number" placeholder="0"></td><td><input type="number" placeholder="0"></td><td><button class="check-btn" onclick="toggleSet(this, 90)">✓</button></td></tr>
+                            <tr><td class="set-num">4</td><td class="target-val">8 - 10</td><td><input type="number" placeholder="0"></td><td><input type="number" placeholder="0"></td><td><button class="check-btn" onclick="toggleSet(this, 90)">✓</button></td></tr>
+                        </tbody>
+                    </table>
+                </div>
+
+                <div class="exercise-card">
+                    <div class="exercise-header">
+                        <span class="exercise-title">2. Press Plano con Mancuernas (Agarre Neutro)</span>
+                        <span class="exercise-badge">Compuesto</span>
+                    </div>
+                    <div class="exercise-note">🎯 Agarre neutro para evitar el estrés glenohumeral directo.</div>
+                    <table class="sets-table">
+                        <thead><tr><th>Serie</th><th>Objetivo</th><th>Kg</th><th>Reps</th><th>Listo</th></tr></thead>
+                        <tbody>
+                            <tr><td class="set-num">1</td><td class="target-val">10 - 12</td><td><input type="number" placeholder="0"></td><td><input type="number" placeholder="0"></td><td><button class="check-btn" onclick="toggleSet(this, 90)">✓</button></td></tr>
+                            <tr><td class="set-num">2</td><td class="target-val">10 - 12</td><td><input type="number" placeholder="0"></td><td><input type="number" placeholder="0"></td><td><button class="check-btn" onclick="toggleSet(this, 90)">✓</button></td></tr>
+                            <tr><td class="set-num">3</td><td class="target-val">10 - 12</td><td><input type="number" placeholder="0"></td><td><input type="number" placeholder="0"></td><td><button class="check-btn" onclick="toggleSet(this, 90)">✓</button></td></tr>
+                        </tbody>
+                    </table>
+                </div>
+
+                <div class="exercise-card">
+                    <div class="exercise-header">
+                        <span class="exercise-title">3. Crossover Inclinado en Polea Baja</span>
+                        <span class="exercise-badge">Aislamiento</span>
+                    </div>
+                    <div class="exercise-note">🎯 Contracción constante y apretón de 1 seg en el punto máximo.</div>
+                    <table class="sets-table">
+                        <thead><tr><th>Serie</th><th>Objetivo</th><th>Kg</th><th>Reps</th><th>Listo</th></tr></thead>
+                        <tbody>
+                            <tr><td class="set-num">1</td><td class="target-val">12 - 15</td><td><input type="number" placeholder="0"></td><td><input type="number" placeholder="0"></td><td><button class="check-btn" onclick="toggleSet(this, 60)">✓</button></td></tr>
+                            <tr><td class="set-num">2</td><td class="target-val">12 - 15</td><td><input type="number" placeholder="0"></td><td><input type="number" placeholder="0"></td><td><button class="check-btn" onclick="toggleSet(this, 60)">✓</button></td></tr>
+                            <tr><td class="set-num">3</td><td class="target-val">12 - 15</td><td><input type="number" placeholder="0"></td><td><input type="number" placeholder="0"></td><td><button class="check-btn" onclick="toggleSet(this, 60)">✓</button></td></tr>
+                        </tbody>
+                    </table>
+                </div>
+
+                <div class="exercise-card">
+                    <div class="exercise-header">
+                        <span class="exercise-title">4. Elevaciones Laterales con Mancuernas / Polea</span>
+                        <span class="exercise-badge">Aislamiento</span>
+                    </div>
+                    <div class="exercise-note">🎯 Inclinación leve de torso. Sin sobre-involucrar el trapecio.</div>
+                    <table class="sets-table">
+                        <thead><tr><th>Serie</th><th>Objetivo</th><th>Kg</th><th>Reps</th><th>Listo</th></tr></thead>
+                        <tbody>
+                            <tr><td class="set-num">1</td><td class="target-val">12 - 15</td><td><input type="number" placeholder="0"></td><td><input type="number" placeholder="0"></td><td><button class="check-btn" onclick="toggleSet(this, 60)">✓</button></td></tr>
+                            <tr><td class="set-num">2</td><td class="target-val">12 - 15</td><td><input type="number" placeholder="0"></td><td><input type="number" placeholder="0"></td><td><button class="check-btn" onclick="toggleSet(this, 60)">✓</button></td></tr>
+                            <tr><td class="set-num">3</td><td class="target-val">12 - 15</td><td><input type="number" placeholder="0"></td><td><input type="number" placeholder="0"></td><td><button class="check-btn" onclick="toggleSet(this, 60)">✓</button></td></tr>
+                            <tr><td class="set-num">4</td><td class="target-val">12 - 15</td><td><input type="number" placeholder="0"></td><td><input type="number" placeholder="0"></td><td><button class="check-btn" onclick="toggleSet(this, 60)">✓</button></td></tr>
+                            <tr><td class="set-num">5</td><td class="target-val">12 - 15</td><td><input type="number" placeholder="0"></td><td><input type="number" placeholder="0"></td><td><button class="check-btn" onclick="toggleSet(this, 60)">✓</button></td></tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- JUEVES -->
+            <div id="rutina-jue" class="sub-content">
+                <div class="exercise-card">
+                    <div class="exercise-header">
+                        <span class="exercise-title">1. Jalón al Pecho Agarre Neutro (Barra Multiagarre/V)</span>
+                        <span class="exercise-badge">Compuesto</span>
+                    </div>
+                    <div class="exercise-note">🎯 Uso de straps obligatorio. Anula la tracción sobre la mano e inserción de bíceps.</div>
+                    <table class="sets-table">
+                        <thead><tr><th>Serie</th><th>Objetivo</th><th>Kg</th><th>Reps</th><th>Listo</th></tr></thead>
+                        <tbody>
+                            <tr><td class="set-num">1</td><td class="target-val">8 - 10</td><td><input type="number" placeholder="0"></td><td><input type="number" placeholder="0"></td><td><button class="check-btn" onclick="toggleSet(this, 90)">✓</button></td></tr>
+                            <tr><td class="set-num">2</td><td class="target-val">8 - 10</td><td><input type="number" placeholder="0"></td><td><input type="number" placeholder="0"></td><td><button class="check-btn" onclick="toggleSet(this, 90)">✓</button></td></tr>
+                            <tr><td class="set-num">3</td><td class="target-val">8 - 10</td><td><input type="number" placeholder="0"></td><td><input type="number" placeholder="0"></td><td><button class="check-btn" onclick="toggleSet(this, 90)">✓</button></td></tr>
+                            <tr><td class="set-num">4</td><td class="target-val">8 - 10</td><td><input type="number" placeholder="0"></td><td><input type="number" placeholder="0"></td><td><button class="check-btn" onclick="toggleSet(this, 90)">✓</button></td></tr>
+                        </tbody>
+                    </table>
+                </div>
+
+                <div class="exercise-card">
+                    <div class="exercise-header">
+                        <span class="exercise-title">2. Remo Sentado en Polea Agarre Neutro Ancho</span>
+                        <span class="exercise-badge">Compuesto</span>
+                    </div>
+                    <div class="exercise-note">🎯 Codos directo a la cadera sin balanceo lumbar.</div>
+                    <table class="sets-table">
+                        <thead><tr><th>Serie</th><th>Objetivo</th><th>Kg</th><th>Reps</th><th>Listo</th></tr></thead>
+                        <tbody>
+                            <tr><td class="set-num">1</td><td class="target-val">10 - 12</td><td><input type="number" placeholder="0"></td><td><input type="number" placeholder="0"></td><td><button class="check-btn" onclick="toggleSet(this, 90)">✓</button></td></tr>
+                            <tr><td class="set-num">2</td><td class="target-val">10 - 12</td><td><input type="number" placeholder="0"></td><td><input type="number" placeholder="0"></td><td><button class="check-btn" onclick="toggleSet(this, 90)">✓</button></td></tr>
+                            <tr><td class="set-num">3</td><td class="target-val">10 - 12</td><td><input type="number" placeholder="0"></td><td><input type="number" placeholder="0"></td><td><button class="check-btn" onclick="toggleSet(this, 90)">✓</button></td></tr>
+                            <tr><td class="set-num">4</td><td class="target-val">10 - 12</td><td><input type="number" placeholder="0"></td><td><input type="number" placeholder="0"></td><td><button class="check-btn" onclick="toggleSet(this, 90)">✓</button></td></tr>
+                        </tbody>
+                    </table>
+                </div>
+
+                <div class="exercise-card">
+                    <div class="exercise-header">
+                        <span class="exercise-title">3. Pájaros en Polea Alta / Contractora Inversa</span>
+                        <span class="exercise-badge">Aislamiento</span>
+                    </div>
+                    <div class="exercise-note">🎯 Foco en deltoides posterior para lograr volumen 3D en el hombro.</div>
+                    <table class="sets-table">
+                        <thead><tr><th>Serie</th><th>Objetivo</th><th>Kg</th><th>Reps</th><th>Listo</th></tr></thead>
+                        <tbody>
+                            <tr><td class="set-num">1</td><td class="target-val">15</td><td><input type="number" placeholder="0"></td><td><input type="number" placeholder="0"></td><td><button class="check-btn" onclick="toggleSet(this, 60)">✓</button></td></tr>
+                            <tr><td class="set-num">2</td><td class="target-val">15</td><td><input type="number" placeholder="0"></td><td><input type="number" placeholder="0"></td><td><button class="check-btn" onclick="toggleSet(this, 60)">✓</button></td></tr>
+                            <tr><td class="set-num">3</td><td class="target-val">15</td><td><input type="number" placeholder="0"></td><td><input type="number" placeholder="0"></td><td><button class="check-btn" onclick="toggleSet(this, 60)">✓</button></td></tr>
+                            <tr><td class="set-num">4</td><td class="target-val">15</td><td><input type="number" placeholder="0"></td><td><input type="number" placeholder="0"></td><td><button class="check-btn" onclick="toggleSet(this, 60)">✓</button></td></tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- SÁBADO -->
+            <div id="rutina-sab" class="sub-content">
+                <div class="exercise-card">
+                    <div class="exercise-header">
+                        <span class="exercise-title">1. Extensiones de Tríceps Polea Alta con Cuerda</span>
+                        <span class="exercise-badge">Aislamiento</span>
+                    </div>
+                    <div class="exercise-note">🎯 Abrir cuerda abajo para aislar la cabeza lateral.</div>
+                    <table class="sets-table">
+                        <thead><tr><th>Serie</th><th>Objetivo</th><th>Kg</th><th>Reps</th><th>Listo</th></tr></thead>
+                        <tbody>
+                            <tr><td class="set-num">1</td><td class="target-val">12 - 15</td><td><input type="number" placeholder="0"></td><td><input type="number" placeholder="0"></td><td><button class="check-btn" onclick="toggleSet(this, 60)">✓</button></td></tr>
+                            <tr><td class="set-num">2</td><td class="target-val">12 - 15</td><td><input type="number" placeholder="0"></td><td><input type="number" placeholder="0"></td><td><button class="check-btn" onclick="toggleSet(this, 60)">✓</button></td></tr>
+                            <tr><td class="set-num">3</td><td class="target-val">12 - 15</td><td><input type="number" placeholder="0"></td><td><input type="number" placeholder="0"></td><td><button class="check-btn" onclick="toggleSet(this, 60)">✓</button></td></tr>
+                            <tr><td class="set-num">4</td><td class="target-val">12 - 15</td><td><input type="number" placeholder="0"></td><td><input type="number" placeholder="0"></td><td><button class="check-btn" onclick="toggleSet(this, 60)">✓</button></td></tr>
+                        </tbody>
+                    </table>
+                </div>
+
+                <div class="exercise-card">
+                    <div class="exercise-header">
+                        <span class="exercise-title">2. Curl Martillo con Mancuernas (Agarre Neutro)</span>
+                        <span class="exercise-badge">Aislamiento</span>
+                    </div>
+                    <div class="exercise-note">🎯 Biomecánica 100% segura para el tendón del bíceps distal operado.</div>
+                    <table class="sets-table">
+                        <thead><tr><th>Serie</th><th>Objetivo</th><th>Kg</th><th>Reps</th><th>Listo</th></tr></thead>
+                        <tbody>
+                            <tr><td class="set-num">1</td><td class="target-val">10 - 12</td><td><input type="number" placeholder="0"></td><td><input type="number" placeholder="0"></td><td><button class="check-btn" onclick="toggleSet(this, 60)">✓</button></td></tr>
+                            <tr><td class="set-num">2</td><td class="target-val">10 - 12</td><td><input type="number" placeholder="0"></td><td><input type="number" placeholder="0"></td><td><button class="check-btn" onclick="toggleSet(this, 60)">✓</button></td></tr>
+                            <tr><td class="set-num">3</td><td class="target-val">10 - 12</td><td><input type="number" placeholder="0"></td><td><input type="number" placeholder="0"></td><td><button class="check-btn" onclick="toggleSet(this, 60)">✓</button></td></tr>
+                            <tr><td class="set-num">4</td><td class="target-val">10 - 12</td><td><input type="number" placeholder="0"></td><td><input type="number" placeholder="0"></td><td><button class="check-btn" onclick="toggleSet(this, 60)">✓</button></td></tr>
+                        </tbody>
+                    </table>
+                </div>
+
+                <div class="exercise-card">
+                    <div class="exercise-header">
+                        <span class="exercise-title">3. Elevaciones Laterales Unilaterales en Polea</span>
+                        <span class="exercise-badge">Aislamiento</span>
+                    </div>
+                    <div class="exercise-note">🎯 Tensión constante durante todo el rango de movimiento.</div>
+                    <table class="sets-table">
+                        <thead><tr><th>Serie</th><th>Objetivo</th><th>Kg</th><th>Reps</th><th>Listo</th></tr></thead>
+                        <tbody>
+                            <tr><td class="set-num">1</td><td class="target-val">12 - 15</td><td><input type="number" placeholder="0"></td><td><input type="number" placeholder="0"></td><td><button class="check-btn" onclick="toggleSet(this, 60)">✓</button></td></tr>
+                            <tr><td class="set-num">2</td><td class="target-val">12 - 15</td><td><input type="number" placeholder="0"></td><td><input type="number" placeholder="0"></td><td><button class="check-btn" onclick="toggleSet(this, 60)">✓</button></td></tr>
+                            <tr><td class="set-num">3</td><td class="target-val">12 - 15</td><td><input type="number" placeholder="0"></td><td><input type="number" placeholder="0"></td><td><button class="check-btn" onclick="toggleSet(this, 60)">✓</button></td></tr>
+                            <tr><td class="set-num">4</td><td class="target-val">12 - 15</td><td><input type="number" placeholder="0"></td><td><input type="number" placeholder="0"></td><td><button class="check-btn" onclick="toggleSet(this, 60)">✓</button></td></tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <!-- SECCIÓN 5: SUPLEMENTACIÓN -->
+        <div id="suplementos" class="content-section">
+            <h3>5. Suplementación Estratégica</h3>
+            
+            <table class="data-table">
+                <thead>
+                    <tr>
+                        <th>Suplemento</th>
+                        <th>Dosis Diaria</th>
+                        <th>Momento de Toma</th>
+                        <th>Objetivo Clínico-Deportivo</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td>Proteína SHG PRO / Whey ISO</td>
+                        <td>30 - 40 g</td>
+                        <td>Post-Entreno o Merienda</td>
+                        <td>Síntesis proteica y rápida recuperación.</td>
+                    </tr>
+                    <tr>
+                        <td>Creatina Monohidrato</td>
+                        <td>5 g</td>
+                        <td>Misma hora todos los días</td>
+                        <td>Fuerza explosiva e hidratación celular.</td>
+                    </tr>
+                    <tr>
+                        <td>Beta-Alanina</td>
+                        <td>3 - 4 g</td>
+                        <td>45 min antes de Boxeo/Pesas</td>
+                        <td>Buffering lactato para rendimiento en boxeo.</td>
+                    </tr>
+                    <tr>
+                        <td>Omega-3 (EPA/DHA)</td>
+                        <td>2.000 - 3.000 mg</td>
+                        <td>Con Almuerzo y Cena</td>
+                        <td>Cardioprotección y modulación articular.</td>
+                    </tr>
+                    <tr>
+                        <td>Vitamina D3 + K2</td>
+                        <td>5.000 UI / 100 mcg</td>
+                        <td>Con comida con grasa</td>
+                        <td>Salud ósea e inmunológica, previene calcificaciones.</td>
+                    </tr>
+                    <tr>
+                        <td>Citrato/Bisglicinato Magnesio</td>
+                        <td>300 - 400 mg</td>
+                        <td>60 min antes de dormir</td>
+                        <td>Relajación neuromuscular y calidad de sueño.</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+
+        <!-- SECCIÓN 6: SUEÑO Y ESTRÉS -->
+        <div id="estres" class="content-section">
+            <h3>6. Higiene del Sueño & Gestión del Estrés</h3>
+            
+            <h4>Optimización del Descanso (Meta: 7 a 8 Horas):</h4>
+            <ul>
+                <li><strong>Desconexión Digital:</strong> Apagar o silenciar pantallas electrónicas a las 23:00 hrs.</li>
+                <li><strong>Entorno Favorable:</strong> Habitación a 18-20°C y oscuridad total.</li>
+                <li><strong>Relajación Nocturna:</strong> Magnesio (300-400 mg) + infusiones relajantes.</li>
+                <li><strong>Corte de Cafeína:</strong> Sin estimulantes después de las 16:00 hrs.</li>
+            </ul>
+
+            <h4 style="margin-top: 20px;">Monitoreo de Estrés & Salud Cardiovascular:</h4>
+            <ul>
+                <li><strong>Presión Arterial:</strong> Control ambulatorio 3 veces/semana en reposo. Meta: ≤ 130/85 mmHg.</li>
+                <li><strong>Semanas de Descarga (Deload):</strong> Reducción de volumen de entrenamiento al 50% cada 4 a 6 semanas para regeneración del SNC y articulaciones.</li>
+            </ul>
+        </div>
+
+    </div>
+
+    <!-- Temporizador Flotante -->
+    <div id="timer-widget">
+        <span style="font-size:0.8rem; color:var(--text-muted);">DESCANSO ENTRE SERIES</span>
+        <div id="timer-display">00:00</div>
+        <button class="timer-control-btn" onclick="stopTimer()">Detener / Cerrar</button>
+    </div>
+
+    <script>
+        // Navegación Pestañas Principales
+        function showSection(sectionId) {
+            document.querySelectorAll('.content-section').forEach(sec => sec.classList.remove('active'));
+            document.querySelectorAll('.nav-btn').forEach(btn => btn.classList.remove('active'));
+            
+            document.getElementById(sectionId).classList.add('active');
+            event.target.classList.add('active');
+        }
+
+        // Navegación Sub-tabs (Menús / Rutinas)
+        function showSubTab(subContentId, btnElement) {
+            const parentSection = btnElement.closest('.content-section');
+            parentSection.querySelectorAll('.sub-content').forEach(sub => sub.classList.remove('active'));
+            parentSection.querySelectorAll('.sub-tab-btn').forEach(btn => btn.classList.remove('active'));
+
+            document.getElementById(subContentId).classList.add('active');
+            btnElement.classList.add('active');
+        }
+
+        // Función Check de Serie con Temporizador
+        function toggleSet(btn, seconds) {
+            btn.classList.toggle('completed');
+            if (btn.classList.contains('completed')) {
+                startTimer(seconds);
+            }
+        }
+
+        // Temporizador de Descanso
+        let countdown;
+        function startTimer(seconds) {
+            clearInterval(countdown);
+            const display = document.getElementById('timer-display');
+            const widget = document.getElementById('timer-widget');
+            
+            widget.style.display = 'block';
+            let now = Date.now();
+            let then = now + seconds * 1000;
+
+            displayTimeLeft(seconds);
+
+            countdown = setInterval(() => {
+                let secondsLeft = Math.round((then - Date.now()) / 1000);
+                if (secondsLeft < 0) {
+                    clearInterval(countdown);
+                    display.textContent = "¡LISTO!";
+                    if ('vibrate' in navigator) navigator.vibrate([200, 100, 200]);
+                    return;
+                }
+                displayTimeLeft(secondsLeft);
+            }, 1000);
+        }
+
+        function displayTimeLeft(seconds) {
+            const minutes = Math.floor(seconds / 60);
+            const remainderSeconds = seconds % 60;
+            const display = `${minutes < 10 ? '0' : ''}${minutes}:${remainderSeconds < 10 ? '0' : ''}${remainderSeconds}`;
+            document.getElementById('timer-display').textContent = display;
+        }
+
+        function stopTimer() {
+            clearInterval(countdown);
+            document.getElementById('timer-widget').style.display = 'none';
+        }
+    </script>
+</body>
+</html>
